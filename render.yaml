@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: datagardian
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python render_start.py
