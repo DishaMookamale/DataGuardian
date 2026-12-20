@@ -118,16 +118,11 @@ def copy_dir_if_empty(src_name, dst_name):
 
 
 def ensure_erasure_demo_state():
-    """Prepare file-erasure test folders and isolated erasure demo databases."""
+    """Prepare file-erasure test folders and initial demo certificate if empty."""
     copy_dir_if_empty("data", "data_test")
     copy_dir_if_empty("logs", "logs_test")
 
-    erasure.get_demo_db("anonymise")
-    erasure.get_demo_db("delete")
-
     if len(erasure.get_certificates()) == 0:
-        erasure.erase_user_data("user_401", "anonymise")
-        erasure.erase_user_data("user_403", "delete")
         file_erasure.erase_file_data("user_402", "anonymise")
 
 

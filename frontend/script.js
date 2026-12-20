@@ -51,7 +51,8 @@ function showPage(pageId) {
         erasure: ["Data Erasure", "Preview and manage data erasure and anonymisation."],
         retention: ["Retention Management", "Review records eligible for retention review."],
         security: ["Security Monitoring", "Monitor administrative export activity."],
-        reports: ["Regulator Reports", "Generate consolidated privacy governance reports."]
+        reports: ["Regulator Reports", "Generate consolidated privacy governance reports."],
+        database: ["Database Records", "Inspect live SQLite tables and verify erasure updates."]
     };
 
     $("page-title").textContent = titles[pageId][0];
@@ -67,6 +68,7 @@ function showPage(pageId) {
     }
     if (pageId === "retention") loadRetention();
     if (pageId === "security") loadSecurity();
+    if (pageId === "database") loadDatabase();
 }
 
 document.querySelectorAll(".nav-link").forEach(button =>
@@ -291,7 +293,7 @@ function prepareErasurePage() {
         <div class="section-heading">
             <div>
                 <h2>Data Erasure Management</h2>
-                <p>Preview personal data and perform deletion or anonymisation in an isolated demo database.</p>
+                <p>Preview personal data and perform live deletion or anonymisation in shop.db.</p>
             </div>
         </div>
 
@@ -325,8 +327,8 @@ function prepareErasurePage() {
         </article>
 
         <div class="warning-note">
-            These are synthetic demonstration operations on separate database copies.
-            Existing backups and external systems are not automatically erased.
+            Deletion and anonymisation update the active demo SQLite database (shop.db) and issue an erasure certificate.
+            Existing file backups and external systems are not automatically erased.
         </div>
     `;
 
@@ -385,7 +387,7 @@ async function executeErasure(userId, action) {
     const actionName = action === "delete" ? "DELETE" : "ANONYMISE";
     const confirmed = window.confirm(
         "Are you sure you want to " + actionName +
-        " this user's data in the isolated demo database?"
+        " this user's data in the database?"
     );
     if (!confirmed) return;
 
@@ -403,7 +405,8 @@ async function executeErasure(userId, action) {
                 <pre>${escapeHTML(JSON.stringify(result, null, 2))}</pre>
             </div>
         `;
-        showToast("Erasure operation completed.");
+        showToast("Erasure operation completed and database updated.");
+        await loadUserSuggestions();
         await loadCertificates();
         await loadOverview();
     } catch (error) {
@@ -545,6 +548,75 @@ async function generateReport() {
     }
 }
 
+async function loadDatabase() {
+    const table = $("db-table") ? $("db-table").value : "users";
+    const search = $("db-search") ? $("db-search").value.trim() : "";
+    const container = $("database-data");
+    if (!container) return;
+
+    container.innerHTML = '<article class="panel"><p class="muted">Loading database records...</p></article>';
+
+    try {
+        const data = await apiGet(
+            "/privacy/database?table=" + encodeURIComponent(table) +
+            "&search=" + encodeURIComponent(search) + "&limit=25"
+        );
+        const counts = data.table_counts || {};
+        const cols = data.columns || [];
+        const rows = data.rows || [];
+
+        const headerHtml = cols.map(c => `<th>${escapeHTML(c)}</th>`).join("") +
+            (table === "users" ? "<th>Action</th>" : "");
+
+        const bodyHtml = rows.length
+            ? rows.map(row => `
+                <tr>
+                    ${cols.map(c => `<td>${escapeHTML(row[c] === null || row[c] === undefined ? "NULL" : row[c])}</td>`).join("")}
+                    ${table === "users"
+                        ? `<td><button class="text-btn erase-jump" data-userid="${escapeHTML(row.id)}">Erase / Anonymise</button></td>`
+                        : ""}
+                </tr>`).join("")
+            : `<tr><td colspan="${cols.length + (table === "users" ? 1 : 0)}">No matching records in ${escapeHTML(table)}.</td></tr>`;
+
+        container.innerHTML = `
+            <div class="stats-grid">
+                <article class="stat-card"><div class="stat-top"><span>Users</span></div><h3>${escapeHTML(counts.users ?? 0)}</h3><small>Active rows in users</small></article>
+                <article class="stat-card"><div class="stat-top"><span>Orders</span></div><h3>${escapeHTML(counts.orders ?? 0)}</h3><small>Rows in orders</small></article>
+                <article class="stat-card"><div class="stat-top"><span>Tickets</span></div><h3>${escapeHTML(counts.tickets ?? 0)}</h3><small>Rows in tickets</small></article>
+                <article class="stat-card"><div class="stat-top"><span>Consent Records</span></div><h3>${escapeHTML(counts.consent_records ?? 0)}</h3><small>Rows in consent_records</small></article>
+            </div>
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Table: ${escapeHTML(data.table)}</h3>
+                        <p>Showing ${escapeHTML(rows.length)} of ${escapeHTML(data.total_matching)} matching records in ${escapeHTML(data.database)}</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr>${headerHtml}</tr></thead>
+                        <tbody>${bodyHtml}</tbody>
+                    </table>
+                </div>
+            </article>
+        `;
+
+        container.querySelectorAll(".erase-jump").forEach(btn => {
+            btn.addEventListener("click", () => {
+                showPage("erasure");
+                const input = $("erasure-user");
+                if (input) {
+                    input.value = btn.dataset.userid;
+                    previewErasure();
+                }
+            });
+        });
+    } catch (error) {
+        container.innerHTML = `<article class="panel"><p class="muted">${escapeHTML(error.message)}</p></article>`;
+        showToast(error.message);
+    }
+}
+
 /* EVENT LISTENERS */
 
 $("refresh-overview").addEventListener("click", loadOverview);
@@ -553,6 +625,17 @@ $("load-consent").addEventListener("click", loadConsent);
 $("load-alerts").addEventListener("click", loadAlerts);
 $("load-security").addEventListener("click", loadSecurity);
 $("generate-report").addEventListener("click", generateReport);
+if ($("load-database")) {
+    $("load-database").addEventListener("click", loadDatabase);
+}
+if ($("db-table")) {
+    $("db-table").addEventListener("change", loadDatabase);
+}
+if ($("db-search")) {
+    $("db-search").addEventListener("keydown", event => {
+        if (event.key === "Enter") loadDatabase();
+    });
+}
 
 async function loadUserSuggestions() {
     const datalist = $("user-suggestions");

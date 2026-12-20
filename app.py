@@ -254,6 +254,108 @@ def get_data_mapping(user_id):
     return data
 
 
+def _mask_email(value):
+    text = str(value or "")
+    if "@" not in text:
+        return text
+    local, domain = text.split("@", 1)
+    prefix = local[:2] if len(local) >= 2 else local[:1]
+    return f"{prefix}***@{domain}"
+
+
+def get_database_explorer(table="users", search="", limit=25):
+    table_specs = {
+        "users": {
+            "columns": ["id", "name", "city", "pincode", "created_at"],
+            "search_cols": ["id", "name", "city"],
+            "order_by": "id ASC",
+        },
+        "orders": {
+            "columns": ["id", "user_id", "item", "amount", "status", "ship_address", "created_at"],
+            "search_cols": ["user_id", "item", "status", "ship_address"],
+            "order_by": "id DESC",
+        },
+        "tickets": {
+            "columns": ["id", "user_id", "subject", "created_at"],
+            "search_cols": ["user_id", "subject"],
+            "order_by": "id DESC",
+        },
+        "marketing_list": {
+            "columns": ["name", "email", "segment"],
+            "search_cols": ["name", "email", "segment"],
+            "order_by": "rowid DESC",
+        },
+        "consent_records": {
+            "columns": ["id", "user_id", "purpose", "status", "updated_at"],
+            "search_cols": ["user_id", "purpose", "status"],
+            "order_by": "id DESC",
+        },
+        "consent_audit": {
+            "columns": ["id", "user_id", "purpose", "action", "timestamp"],
+            "search_cols": ["user_id", "purpose", "action"],
+            "order_by": "id DESC",
+        },
+        "export_security_events": {
+            "columns": ["id", "admin_id", "table_name", "records_exported", "status", "event_time"],
+            "search_cols": ["admin_id", "table_name", "status"],
+            "order_by": "id DESC",
+        },
+    }
+
+    if table not in table_specs:
+        raise ValueError("Invalid table selected")
+
+    spec = table_specs[table]
+    cols_sql = ", ".join(spec["columns"])
+    search_text = (search or "").strip()
+    limit = max(1, min(int(limit), 100))
+
+    con = sqlite3.connect(DB)
+    con.row_factory = sqlite3.Row
+    try:
+        table_counts = {}
+        for name in table_specs:
+            table_counts[name] = con.execute(
+                f"SELECT COUNT(*) FROM {name}"
+            ).fetchone()[0]
+
+        where_sql = ""
+        args = []
+        if search_text:
+            like = f"%{search_text}%"
+            clauses = [f"CAST({c} AS TEXT) LIKE ?" for c in spec["search_cols"]]
+            where_sql = " WHERE " + " OR ".join(clauses)
+            args = [like] * len(clauses)
+
+        total_matching = con.execute(
+            f"SELECT COUNT(*) FROM {table}{where_sql}", args
+        ).fetchone()[0]
+
+        rows = [
+            dict(r)
+            for r in con.execute(
+                f"SELECT {cols_sql} FROM {table}{where_sql} "
+                f"ORDER BY {spec['order_by']} LIMIT ?",
+                args + [limit],
+            ).fetchall()
+        ]
+    finally:
+        con.close()
+
+    if table == "marketing_list":
+        for row in rows:
+            row["email"] = _mask_email(row.get("email"))
+
+    return {
+        "database": "shop.db",
+        "table": table,
+        "table_counts": table_counts,
+        "columns": spec["columns"],
+        "rows": rows,
+        "total_matching": total_matching,
+    }
+
+
 def generate_regulator_report():
     consent_summary = q("""
         SELECT status, COUNT(*) AS total
@@ -410,6 +512,15 @@ class H(BaseHTTPRequestHandler):
                 "total": len(users),
                 "users": users
             })
+
+        if p == ["api", "privacy", "database"]:
+            table = params.get("table", ["users"])[0]
+            search = params.get("search", [""])[0]
+            try:
+                limit = int(params.get("limit", ["25"])[0])
+                return self.out(200, get_database_explorer(table, search, limit))
+            except (ValueError, sqlite3.Error) as error:
+                return self.out(400, {"error": str(error)})
 
         if p[:3] == ["api", "privacy", "alerts"] and len(p) == 4:
             alerts = get_user_privacy_alerts(p[3])

@@ -1,64 +1,55 @@
-
 import os
 import sqlite3
 import json
 import hashlib
-import shutil
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SOURCE_DB = os.path.join(HERE, "shop.db")
+DB_PATH = os.path.join(HERE, "shop.db")
+RETENTION_DB = os.path.join(HERE, "retention_test.db")
 CERT_DIR = os.path.join(HERE, "erasure_certificates")
 
-DEMO_DATABASES = {
-    "anonymise": os.path.join(HERE, "erasure_demo_anonymise.db"),
-    "delete": os.path.join(HERE, "erasure_demo_delete.db")
-}
 
-
-def get_demo_db(action):
-    if action not in DEMO_DATABASES:
-        raise ValueError("Action must be delete or anonymise")
-
-    target = DEMO_DATABASES[action]
-
-    if not os.path.exists(target):
-        if not os.path.isfile(SOURCE_DB):
-            raise FileNotFoundError("Source demo database not found")
-        shutil.copy2(SOURCE_DB, target)
-
-    return target
+def get_active_db():
+    if not os.path.isfile(DB_PATH):
+        raise FileNotFoundError("Active database shop.db not found")
+    return DB_PATH
 
 
 def preview_user_data(user_id, action):
-    db_path = get_demo_db(action)
+    if action not in ("delete", "anonymise"):
+        raise ValueError("Action must be delete or anonymise")
 
+    db_path = get_active_db()
     con = sqlite3.connect(db_path)
     con.row_factory = sqlite3.Row
 
     user = con.execute(
-        "SELECT id, name FROM users WHERE id=?", (user_id,)
+        "SELECT id, name, email FROM users WHERE id=?", (user_id,)
     ).fetchone()
 
     if not user:
         con.close()
-        raise ValueError("User not found in this demo database")
+        raise ValueError("User not found in database")
 
-    counts = {}
-    for table in ("users", "orders", "tickets", "marketing_list"):
-        if table == "users":
-            sql = "SELECT COUNT(*) FROM users WHERE id=?"
-        elif table == "marketing_list":
-            email = con.execute(
-                "SELECT email FROM users WHERE id=?", (user_id,)
-            ).fetchone()["email"]
-            sql = "SELECT COUNT(*) FROM marketing_list WHERE email=?"
-            counts[table] = con.execute(sql, (email,)).fetchone()[0]
-            continue
-        else:
-            sql = f"SELECT COUNT(*) FROM {table} WHERE user_id=?"
-
-        counts[table] = con.execute(sql, (user_id,)).fetchone()[0]
+    email = user["email"]
+    counts = {
+        "users": con.execute(
+            "SELECT COUNT(*) FROM users WHERE id=?", (user_id,)
+        ).fetchone()[0],
+        "orders": con.execute(
+            "SELECT COUNT(*) FROM orders WHERE user_id=?", (user_id,)
+        ).fetchone()[0],
+        "tickets": con.execute(
+            "SELECT COUNT(*) FROM tickets WHERE user_id=?", (user_id,)
+        ).fetchone()[0],
+        "marketing_list": con.execute(
+            "SELECT COUNT(*) FROM marketing_list WHERE email=?", (email,)
+        ).fetchone()[0] if email else 0,
+        "consent_records": con.execute(
+            "SELECT COUNT(*) FROM consent_records WHERE user_id=?", (user_id,)
+        ).fetchone()[0],
+    }
 
     con.close()
 
@@ -84,12 +75,13 @@ def generate_certificate(user_id, action, locations, status):
         "user_id": user_id,
         "action": action,
         "timestamp": timestamp,
-        "database": os.path.basename(DEMO_DATABASES[action]),
+        "database": os.path.basename(DB_PATH),
         "locations_processed": locations,
         "status": status,
         "note": (
-            "Synthetic demonstration certificate. This does not prove "
-            "complete erasure from external systems or retained backups."
+            "Synthetic demonstration certificate. Database records were "
+            "processed in shop.db; retained file backups and external "
+            "systems are not automatically erased."
         )
     }
 
@@ -103,11 +95,67 @@ def generate_certificate(user_id, action, locations, status):
     return certificate
 
 
+def _sync_retention_db(user_id, email, action):
+    """Keep retention_test.db consistent when a user is deleted or anonymised."""
+    if not os.path.isfile(RETENTION_DB):
+        return
+
+    con = sqlite3.connect(RETENTION_DB)
+    try:
+        if action == "delete":
+            if email:
+                con.execute("DELETE FROM marketing_list WHERE email=?", (email,))
+            con.execute("DELETE FROM tickets WHERE user_id=?", (user_id,))
+            con.execute(
+                "UPDATE orders SET ship_address=NULL, ship_phone=NULL WHERE user_id=?",
+                (user_id,),
+            )
+            con.execute(
+                "DELETE FROM retention_notices WHERE table_name='users' AND record_id=?",
+                (user_id,),
+            )
+            con.execute("DELETE FROM users WHERE id=?", (user_id,))
+        else:
+            con.execute(
+                """
+                UPDATE users
+                SET name=?, email=?, phone=NULL, dob=NULL,
+                    city=NULL, pincode=NULL, address=NULL
+                WHERE id=?
+                """,
+                (
+                    f"Anonymous {user_id}",
+                    f"anonymous_{user_id}@example.invalid",
+                    user_id,
+                ),
+            )
+            con.execute(
+                "UPDATE orders SET ship_address=NULL, ship_phone=NULL WHERE user_id=?",
+                (user_id,),
+            )
+            con.execute(
+                """
+                UPDATE tickets
+                SET subject='Anonymised',
+                    message='Personal information removed'
+                WHERE user_id=?
+                """,
+                (user_id,),
+            )
+            if email:
+                con.execute("DELETE FROM marketing_list WHERE email=?", (email,))
+        con.commit()
+    except sqlite3.Error:
+        con.rollback()
+    finally:
+        con.close()
+
+
 def erase_user_data(user_id, action):
     if action not in ("delete", "anonymise"):
         raise ValueError("Action must be delete or anonymise")
 
-    db_path = get_demo_db(action)
+    db_path = get_active_db()
     con = sqlite3.connect(db_path)
     cur = con.cursor()
 
@@ -116,7 +164,7 @@ def erase_user_data(user_id, action):
         user = cur.fetchone()
 
         if not user:
-            raise ValueError("User not found in this demo database")
+            raise ValueError("User not found in database")
 
         columns = [
             row[1] for row in cur.execute(
@@ -144,6 +192,11 @@ def erase_user_data(user_id, action):
                 WHERE user_id=?
             """, (user_id,))
             locations.append("orders")
+
+            cur.execute(
+                "DELETE FROM consent_records WHERE user_id=?", (user_id,)
+            )
+            locations.append("consent_records")
 
             cur.execute("DELETE FROM users WHERE id=?", (user_id,))
             locations.append("users")
@@ -190,6 +243,12 @@ def erase_user_data(user_id, action):
 
     finally:
         con.close()
+
+    _sync_retention_db(user_id, email, action)
+
+    cached_map = os.path.join(HERE, f"data_map_{user_id}.json")
+    if os.path.isfile(cached_map):
+        os.remove(cached_map)
 
     return generate_certificate(user_id, action, locations, "completed")
 
