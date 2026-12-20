@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="dgGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14b8a6"/>
+      <stop offset="55%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="dgInner" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#99f6e4"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4L10 13.5V30.5C10 44.6 19.4 56.6 32 60C44.6 56.6 54 44.6 54 30.5V13.5L32 4Z" fill="url(#dgGrad)"/>
+  <path d="M32 9.5L15 17V30.3C15 41.6 22.3 51.3 32 54.3C41.7 51.3 49 41.6 49 30.3V17L32 9.5Z" fill="#0b172a" fill-opacity="0.72"/>
+  <path d="M32 19C26.5 19 22 23.5 22 29C22 33.4 24.8 37.1 28.8 38.4L27.5 45H36.5L35.2 38.4C39.2 37.1 42 33.4 42 29C42 23.5 37.5 19 32 19Z" stroke="url(#dgInner)" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="32" cy="28.5" r="3.2" fill="#5eead4"/>
+  <circle cx="20" cy="21" r="1.8" fill="#5eead4" fill-opacity="0.85"/>
+  <circle cx="44" cy="21" r="1.8" fill="#7dd3fc" fill-opacity="0.85"/>
+</svg>

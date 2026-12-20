@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataGardian | Privacy Governance &amp; Protection</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">
+                <img src="logo.svg" alt="DataGardian logo">
+            </div>
+            <div>
+                <h2>DataGardian</h2>
+                <span>Privacy Governance</span>
+            </div>
+        </div>
+
+        <div class="menu-label">GOVERNANCE MODULES</div>
+
+        <nav>
+            <button class="nav-link active" data-page="overview"><span class="nav-glyph">▦</span><span>Overview</span></button>
+            <button class="nav-link" data-page="consent"><span class="nav-glyph">◈</span><span>Consent Management</span></button>
+            <button class="nav-link" data-page="alerts"><span class="nav-glyph">♢</span><span>Privacy Alerts</span></button>
+            <button class="nav-link" data-page="mapping"><span class="nav-glyph">▤</span><span>Data Mapping</span></button>
+            <button class="nav-link" data-page="erasure"><span class="nav-glyph">⌫</span><span>Data Erasure</span></button>
+            <button class="nav-link" data-page="retention"><span class="nav-glyph">◷</span><span>Retention Management</span></button>
+            <button class="nav-link" data-page="security"><span class="nav-glyph">⬡</span><span>Security Monitoring</span></button>
+            <button class="nav-link" data-page="reports"><span class="nav-glyph">▧</span><span>Regulator Reports</span></button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>Engine Active</strong>
+                    <small>Hash-chain &amp; export guard online</small>
+                </div>
+            </div>
+            <p>DataGardian © 2026</p>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Dashboard Overview</h1>
+                <p id="page-subtitle">Monitor your privacy governance activities.</p>
+            </div>
+            <div class="top-actions">
+                <span class="live-status"><span class="status-dot"></span> Demo System Live</span>
+                <div class="profile" title="DataGardian Governance Console">DG</div>
+            </div>
+        </header>
+
+        <section class="page active" id="overview">
+
+            <div class="welcome">
+                <div class="welcome-copy">
+                    <span class="eyebrow">DATAGARDIAN GOVERNANCE CENTER</span>
+                    <h2>Welcome to DataGardian</h2>
+                    <p>Unified privacy governance for consent audit trails, personal data discovery, isolated erasure demos, retention review tracking, and bulk export security monitoring.</p>
+                    <div class="hero-actions">
+                        <button class="hero-btn" data-goto="mapping">Explore Data Map</button>
+                        <button class="hero-btn ghost" data-goto="reports">Open Regulator Report</button>
+                    </div>
+                </div>
+                <div class="welcome-logo">
+                    <img src="logo.svg" alt="DataGardian Shield Logo">
+                </div>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Privacy Overview</h2>
+                    <p>Live metrics from the DataGardian privacy engine</p>
+                </div>
+                <button class="secondary-btn" id="refresh-overview">↻ Refresh Data</button>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <div class="stat-top"><span>Consent Events</span><span class="stat-icon teal">◈</span></div>
+                    <h3 id="stat-consents">—</h3>
+                    <small>Total recorded audit events</small>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-top"><span>Security Alerts</span><span class="stat-icon red">⚠</span></div>
+                    <h3 id="stat-alerts">—</h3>
+                    <small>Suspicious bulk exports</small>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-top"><span>Retention Reviews</span><span class="stat-icon purple">◷</span></div>
+                    <h3 id="stat-retention">—</h3>
+                    <small>Records eligible for review</small>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-top"><span>Erasure Certificates</span><span class="stat-icon green">✓</span></div>
+                    <h3 id="stat-erasure">—</h3>
+                    <small>Recorded demo certificates</small>
+                </article>
+            </div>
+
+            <div class="content-grid">
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div><h3>Audit Integrity</h3><p>SHA-256 consent audit hash-chain verification</p></div>
+                        <span class="panel-symbol">🔐</span>
+                    </div>
+                    <div class="integrity-result" id="audit-result">
+                        <span class="status-dot"></span>
+                        <span>Checking audit integrity...</span>
+                    </div>
+                    <button class="primary-btn" id="verify-audit">Verify Audit Chain</button>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div><h3>Active Governance Controls</h3><p>Core DataGardian safeguards</p></div>
+                        <span class="panel-symbol">⚙</span>
+                    </div>
+                    <div class="module-list">
+                        <div><span>Consent Hash-Chain Audit</span><b class="tag green-tag">Active</b></div>
+                        <div><span>Bulk Export Threshold (&gt;100)</span><b class="tag green-tag">Active</b></div>
+                        <div><span>Isolated Demo Erasure</span><b class="tag green-tag">Active</b></div>
+                        <div><span>Retention Review Flagging</span><b class="tag green-tag">Active</b></div>
+                    </div>
+                </article>
+            </div>
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div><h3>Recent Privacy Alerts</h3><p>Latest consent and export activity for the demo user</p></div>
+                    <button class="text-btn" data-goto="alerts">View all alerts →</button>
+                </div>
+                <div id="overview-alerts" class="table-wrap">
+                    <p class="muted">Loading alerts...</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="page" id="consent">
+            <div class="section-heading">
+                <div><h2>Consent Management</h2><p>View recorded consent preferences and purpose status.</p></div>
+            </div>
+            <div class="toolbar">
+                <input id="consent-user" value="user_402" placeholder="Enter user ID (e.g. user_402)">
+                <button class="primary-btn" id="load-consent">Load Consent</button>
+            </div>
+            <article class="panel">
+                <div class="panel-heading"><div><h3>Current Consent Preferences</h3><p>Stored purpose-based consent status</p></div></div>
+                <div id="consent-data"><p class="muted">Enter a user ID and load consent details.</p></div>
+            </article>
+        </section>
+
+        <section class="page" id="alerts">
+            <div class="section-heading">
+                <div><h2>Privacy Alerts</h2><p>Consent activity and suspicious export events.</p></div>
+            </div>
+            <div class="toolbar">
+                <input id="alert-user" value="user_402" placeholder="Enter user ID (e.g. user_402)">
+                <button class="primary-btn" id="load-alerts">Load Alerts</button>
+            </div>
+            <article class="panel">
+                <div class="panel-heading"><div><h3>Alert Feed</h3><p>Chronological privacy events</p></div></div>
+                <div id="alerts-data"><p class="muted">Loading alerts...</p></div>
+            </article>
+        </section>
+
+        <section class="page" id="mapping">
+            <div class="section-heading"><div><h2>Data Mapping</h2><p>Explore where user information is stored across the application.</p></div></div>
+            <article class="panel">
+                <h3>Data Mapping Module</h3>
+                <p class="muted">Loading data mapping controls...</p>
+            </article>
+        </section>
+
+        <section class="page" id="erasure">
+            <div class="section-heading"><div><h2>Data Erasure</h2><p>Preview and manage data erasure and anonymisation.</p></div></div>
+            <article class="panel">
+                <h3>Erasure Management</h3>
+                <p class="muted">Loading erasure controls...</p>
+            </article>
+        </section>
+
+        <section class="page" id="retention">
+            <div class="section-heading"><div><h2>Retention Management</h2><p>Review records identified by retention policies (no automatic deletion).</p></div></div>
+            <article class="panel">
+                <div id="retention-data"><p class="muted">Loading retention summary...</p></div>
+            </article>
+        </section>
+
+        <section class="page" id="security">
+            <div class="section-heading"><div><h2>Security Monitoring</h2><p>Monitor administrative data export activity against the 100-record threshold.</p></div></div>
+            <article class="panel">
+                <div class="panel-heading"><div><h3>Export Security History</h3><p>Normal and suspicious export events</p></div><button class="secondary-btn" id="load-security">↻ Refresh</button></div>
+                <div id="security-data"><p class="muted">Loading export history...</p></div>
+            </article>
+        </section>
+
+        <section class="page" id="reports">
+            <div class="section-heading">
+                <div><h2>Regulator Reports</h2><p>Generate a consolidated JSON privacy governance report.</p></div>
+                <button class="primary-btn" id="generate-report">Generate Report</button>
+            </div>
+            <article class="panel">
+                <div id="report-data"><p class="muted">Click Generate Report to retrieve the latest report.</p></div>
+            </article>
+        </section>
+
+        <footer>
+            <span>DataGardian — Privacy Governance &amp; Protection System</span>
+            <span>Synthetic Demo Environment · Does not certify legal compliance</span>
+        </footer>
+
+    </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>

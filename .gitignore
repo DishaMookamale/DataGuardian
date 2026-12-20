@@ -1,0 +1,22 @@
+# Databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Generated synthetic data, mapping reports, logs, backups and certificates
+data/
+data_test/
+data_map_*.json
+logs/
+logs_test/
+*.log
+file_erasure_backups/
+erasure_certificates/
+
+# Python artifacts and local environments
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
