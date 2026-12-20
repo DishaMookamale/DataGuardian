@@ -69,6 +69,8 @@ def ensure_consent_and_export_data():
         consent.record_consent("user_402", "marketing_sms", "withdrawn")
         consent.record_consent("user_402", "marketing_sms", "granted")
 
+    consent.seed_missing_user_consents()
+
     if export_count == 0:
         app.record_export("staff_9", "tickets", ticket_count, "127.0.0.1")
 

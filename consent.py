@@ -3,7 +3,8 @@ import sqlite3
 import os
 import hashlib
 import json
-from datetime import datetime
+import random
+from datetime import datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "shop.db")
@@ -207,3 +208,87 @@ def verify_consent_audit():
         "message": "Consent audit chain verified successfully",
         "total_records": len(records)
     }
+
+
+def seed_missing_user_consents(seed_value=402):
+    """Append deterministic sample consents for users without consent records."""
+    initialize_consent()
+    con = connect()
+    cur = con.cursor()
+
+    try:
+        user_rows = cur.execute(
+            "SELECT id FROM users ORDER BY id ASC"
+        ).fetchall()
+        existing_users = {
+            row[0] for row in cur.execute(
+                "SELECT DISTINCT user_id FROM consent_records"
+            ).fetchall()
+        }
+
+        last_row = cur.execute(
+            "SELECT event_hash FROM consent_audit ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        previous_hash = last_row[0] if last_row else "GENESIS"
+
+        rng = random.Random(seed_value)
+        purposes = ("marketing_sms", "analytics_tracking", "personalized_offers")
+        base_time = datetime.now()
+        added_events = 0
+
+        for idx, (user_id,) in enumerate(user_rows):
+            if user_id in existing_users:
+                continue
+
+            selected_purposes = rng.sample(purposes, k=2)
+            for p_idx, purpose in enumerate(selected_purposes):
+                status = rng.choice(("granted", "granted", "withdrawn"))
+                timestamp = (
+                    base_time + timedelta(milliseconds=(idx * 10 + p_idx))
+                ).isoformat()
+
+                event = {
+                    "user_id": user_id,
+                    "purpose": purpose,
+                    "action": status,
+                    "timestamp": timestamp,
+                    "previous_hash": previous_hash,
+                }
+                event_hash = hashlib.sha256(
+                    json.dumps(event, sort_keys=True).encode()
+                ).hexdigest()
+
+                cur.execute("""
+                    INSERT INTO consent_records
+                    (user_id, purpose, status, updated_at)
+                    VALUES (?, ?, ?, ?)
+                    ON CONFLICT(user_id, purpose)
+                    DO UPDATE SET
+                        status=excluded.status,
+                        updated_at=excluded.updated_at
+                """, (user_id, purpose, status, timestamp))
+
+                cur.execute("""
+                    INSERT INTO consent_audit
+                    (user_id, purpose, action, timestamp,
+                     previous_hash, event_hash)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                """, (
+                    user_id,
+                    purpose,
+                    status,
+                    timestamp,
+                    previous_hash,
+                    event_hash,
+                ))
+
+                previous_hash = event_hash
+                added_events += 1
+
+        con.commit()
+        return added_events
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()

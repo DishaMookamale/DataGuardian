@@ -200,10 +200,10 @@
 
         <section class="page" id="consent">
             <div class="section-heading">
-                <div><h2>Consent Management</h2><p>View recorded consent preferences and purpose status.</p></div>
+                <div><h2>Consent Management</h2><p>View recorded consent preferences across all 500 demo users (user_001 – user_500).</p></div>
             </div>
             <div class="toolbar">
-                <input id="consent-user" value="user_402" placeholder="Enter user ID (e.g. user_402)">
+                <input id="consent-user" list="user-suggestions" value="user_402" placeholder="Enter user ID (user_001 – user_500)">
                 <button class="primary-btn" id="load-consent">Load Consent</button>
             </div>
             <article class="panel">
@@ -214,10 +214,10 @@
 
         <section class="page" id="alerts">
             <div class="section-heading">
-                <div><h2>Privacy Alerts</h2><p>Consent activity and suspicious export events.</p></div>
+                <div><h2>Privacy Alerts</h2><p>Consent activity and suspicious export events (user_001 – user_500).</p></div>
             </div>
             <div class="toolbar">
-                <input id="alert-user" value="user_402" placeholder="Enter user ID (e.g. user_402)">
+                <input id="alert-user" list="user-suggestions" value="user_402" placeholder="Enter user ID (user_001 – user_500)">
                 <button class="primary-btn" id="load-alerts">Load Alerts</button>
             </div>
             <article class="panel">
@@ -275,6 +275,7 @@
     </main>
 </div>
 
+<datalist id="user-suggestions"></datalist>
 <div id="toast" class="toast"></div>
 <script src="script.js"></script>
 </body>

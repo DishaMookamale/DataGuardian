@@ -23,6 +23,8 @@ from erasure import (
     get_certificates
 )
 
+from data_mapper import map_user_data
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "shop.db")
 FRONTEND = os.path.join(HERE, "frontend")
@@ -225,11 +227,14 @@ def get_data_mapping(user_id):
     filename = "data_map_" + user_id + ".json"
     filepath = os.path.join(HERE, filename)
 
-    if not os.path.isfile(filepath):
-        return None
-
-    with open(filepath, "r", encoding="utf-8") as file:
-        data = json.load(file)
+    if os.path.isfile(filepath):
+        with open(filepath, "r", encoding="utf-8") as file:
+            data = json.load(file)
+    else:
+        try:
+            data = map_user_data(user_id)
+        except ValueError:
+            return None
 
     database_locations = data.get("database_locations", [])
     file_locations = data.get("file_locations", [])
@@ -397,6 +402,13 @@ class H(BaseHTTPRequestHandler):
             return self.out(200, {
                 "user_id": p[3],
                 "consents": get_consents(p[3])
+            })
+
+        if p == ["api", "privacy", "users"]:
+            users = q("SELECT id, name, city FROM users ORDER BY id ASC")
+            return self.out(200, {
+                "total": len(users),
+                "users": users
             })
 
         if p[:3] == ["api", "privacy", "alerts"] and len(p) == 4:

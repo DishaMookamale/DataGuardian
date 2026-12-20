@@ -204,10 +204,10 @@ async function loadConsent() {
 function prepareMappingPage() {
     $("mapping").innerHTML = `
         <div class="section-heading">
-            <div><h2>Data Mapping</h2><p>Explore where user information is stored across the application.</p></div>
+            <div><h2>Data Mapping</h2><p>Explore where any user's information is stored across SQLite tables, JSON files, and logs (user_001 – user_500).</p></div>
         </div>
         <div class="toolbar">
-            <input id="mapping-user" value="user_402" placeholder="Enter user ID">
+            <input id="mapping-user" list="user-suggestions" value="user_402" placeholder="Enter user ID (user_001 – user_500)">
             <button class="primary-btn" id="load-mapping">Load Data Map</button>
         </div>
         <div id="mapping-result"><article class="panel"><p class="muted">Enter a user ID and click Load Data Map.</p></article></div>
@@ -300,7 +300,7 @@ function prepareErasurePage() {
             <p class="muted">Enter a user ID and choose an action to inspect the records before execution.</p>
 
             <div class="toolbar">
-                <input id="erasure-user" value="user_402" placeholder="Enter user ID">
+                <input id="erasure-user" list="user-suggestions" value="user_402" placeholder="Enter user ID (user_001 – user_500)">
                 <select id="erasure-action">
                     <option value="anonymise">Anonymise data</option>
                     <option value="delete">Delete data</option>
@@ -554,5 +554,19 @@ $("load-alerts").addEventListener("click", loadAlerts);
 $("load-security").addEventListener("click", loadSecurity);
 $("generate-report").addEventListener("click", generateReport);
 
+async function loadUserSuggestions() {
+    const datalist = $("user-suggestions");
+    if (!datalist) return;
+    try {
+        const data = await apiGet("/privacy/users");
+        datalist.innerHTML = (data.users || [])
+            .map(u => `<option value="${escapeHTML(u.id)}">${escapeHTML(u.name)} (${escapeHTML(u.city || "")})</option>`)
+            .join("");
+    } catch (_) {
+        // Suggestions are optional enhancement.
+    }
+}
+
 prepareMappingPage();
+loadUserSuggestions();
 loadOverview();
