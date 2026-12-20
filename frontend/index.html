@@ -16,7 +16,7 @@
     <aside class="sidebar">
         <div class="brand">
             <div class="brand-icon">
-                <img src="logo.svg" alt="DataGardian logo">
+                <img src="logo.svg" alt="DG Logo">
             </div>
             <div>
                 <h2>DataGardian</h2>
@@ -26,15 +26,39 @@
 
         <div class="menu-label">GOVERNANCE MODULES</div>
 
-        <nav>
-            <button class="nav-link active" data-page="overview"><span class="nav-glyph">▦</span><span>Overview</span></button>
-            <button class="nav-link" data-page="consent"><span class="nav-glyph">◈</span><span>Consent Management</span></button>
-            <button class="nav-link" data-page="alerts"><span class="nav-glyph">♢</span><span>Privacy Alerts</span></button>
-            <button class="nav-link" data-page="mapping"><span class="nav-glyph">▤</span><span>Data Mapping</span></button>
-            <button class="nav-link" data-page="erasure"><span class="nav-glyph">⌫</span><span>Data Erasure</span></button>
-            <button class="nav-link" data-page="retention"><span class="nav-glyph">◷</span><span>Retention Management</span></button>
-            <button class="nav-link" data-page="security"><span class="nav-glyph">⬡</span><span>Security Monitoring</span></button>
-            <button class="nav-link" data-page="reports"><span class="nav-glyph">▧</span><span>Regulator Reports</span></button>
+        <nav aria-label="Governance modules">
+            <button class="nav-link active" data-page="overview">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                <span>Overview</span>
+            </button>
+            <button class="nav-link" data-page="consent">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>Consent Management</span>
+            </button>
+            <button class="nav-link" data-page="alerts">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Privacy Alerts</span>
+            </button>
+            <button class="nav-link" data-page="mapping">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+                <span>Data Mapping</span>
+            </button>
+            <button class="nav-link" data-page="erasure">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                <span>Data Erasure</span>
+            </button>
+            <button class="nav-link" data-page="retention">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                <span>Retention Management</span>
+            </button>
+            <button class="nav-link" data-page="security">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                <span>Security Monitoring</span>
+            </button>
+            <button class="nav-link" data-page="reports">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                <span>Regulator Reports</span>
+            </button>
         </nav>
 
         <div class="sidebar-bottom">
@@ -58,7 +82,9 @@
             </div>
             <div class="top-actions">
                 <span class="live-status"><span class="status-dot"></span> Demo System Live</span>
-                <div class="profile" title="DataGardian Governance Console">DG</div>
+                <div class="profile" title="DataGardian Governance Console">
+                    <img src="logo.svg" alt="DG">
+                </div>
             </div>
         </header>
 
@@ -75,7 +101,7 @@
                     </div>
                 </div>
                 <div class="welcome-logo">
-                    <img src="logo.svg" alt="DataGardian Shield Logo">
+                    <img src="logo.svg" alt="DataGardian DG Logo">
                 </div>
             </div>
 
@@ -89,22 +115,42 @@
 
             <div class="stats-grid">
                 <article class="stat-card">
-                    <div class="stat-top"><span>Consent Events</span><span class="stat-icon teal">◈</span></div>
+                    <div class="stat-top">
+                        <span>Consent Events</span>
+                        <span class="stat-icon teal">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        </span>
+                    </div>
                     <h3 id="stat-consents">—</h3>
                     <small>Total recorded audit events</small>
                 </article>
                 <article class="stat-card">
-                    <div class="stat-top"><span>Security Alerts</span><span class="stat-icon red">⚠</span></div>
+                    <div class="stat-top">
+                        <span>Security Alerts</span>
+                        <span class="stat-icon red">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </span>
+                    </div>
                     <h3 id="stat-alerts">—</h3>
                     <small>Suspicious bulk exports</small>
                 </article>
                 <article class="stat-card">
-                    <div class="stat-top"><span>Retention Reviews</span><span class="stat-icon purple">◷</span></div>
+                    <div class="stat-top">
+                        <span>Retention Reviews</span>
+                        <span class="stat-icon purple">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                        </span>
+                    </div>
                     <h3 id="stat-retention">—</h3>
                     <small>Records eligible for review</small>
                 </article>
                 <article class="stat-card">
-                    <div class="stat-top"><span>Erasure Certificates</span><span class="stat-icon green">✓</span></div>
+                    <div class="stat-top">
+                        <span>Erasure Certificates</span>
+                        <span class="stat-icon green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </span>
+                    </div>
                     <h3 id="stat-erasure">—</h3>
                     <small>Recorded demo certificates</small>
                 </article>
@@ -114,7 +160,9 @@
                 <article class="panel">
                     <div class="panel-heading">
                         <div><h3>Audit Integrity</h3><p>SHA-256 consent audit hash-chain verification</p></div>
-                        <span class="panel-symbol">🔐</span>
+                        <span class="panel-symbol dg-seal" title="DataGardian DG Integrity Seal">
+                            <img src="logo.svg" alt="DG Seal">
+                        </span>
                     </div>
                     <div class="integrity-result" id="audit-result">
                         <span class="status-dot"></span>
@@ -126,7 +174,9 @@
                 <article class="panel">
                     <div class="panel-heading">
                         <div><h3>Active Governance Controls</h3><p>Core DataGardian safeguards</p></div>
-                        <span class="panel-symbol">⚙</span>
+                        <span class="panel-symbol control-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                        </span>
                     </div>
                     <div class="module-list">
                         <div><span>Consent Hash-Chain Audit</span><b class="tag green-tag">Active</b></div>
